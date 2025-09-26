@@ -17,17 +17,17 @@ const User = mongoose.model("User", UserSchema);
 // Auth middleware
 export function authenticateToken(req, res, next) {
   const token = req.cookies.token;
-  if (!token) return res.redirect("/login");
+  if (!token) return res.redirect("/");
 
   jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
-    if (err) return res.redirect("/login");
+    if (err) return res.redirect("/");
     req.user = user;
     next();
   });
 }
 
 // Routes
-router.get("/login", (req, res) => res.render("authentication_login"));
+router.get("/", (req, res) => res.render("authentication_login"));
 router.get("/register", (req, res) => res.render("authentication_register"));
 
 router.post("/register", async (req, res) => {
@@ -37,7 +37,7 @@ router.post("/register", async (req, res) => {
 
   const hashedPassword = await bcrypt.hash(password, 10);
   await User.create({ username, password: hashedPassword, role: "admin" });
-  res.redirect("/login");
+  res.redirect("/");
 });
 
 router.post("/login", async (req, res) => {
@@ -67,7 +67,7 @@ router.post("/login", async (req, res) => {
 
 router.get("/logout", (req, res) => {
   res.clearCookie("token");
-  res.redirect("/login");
+  res.redirect("/");
 });
 
 export default router;
