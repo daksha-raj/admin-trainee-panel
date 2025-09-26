@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Trainee Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+
+<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center p-4">
+
+  <div class="w-full max-w-md bg-gray-800 p-8 rounded-lg shadow-lg border border-gray-700">
+    <h2 class="text-3xl font-bold mb-6 text-white text-center">Trainee Login</h2>
+
+    <form id="loginForm" action="/login" method="POST" class="flex flex-col gap-4">
+      <input type="text" name="trainee_name" placeholder="Your Name" required
+             class="p-3 rounded bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-400">
+
+      <input type="password" name="trainee_password" placeholder="Password" required
+             class="p-3 rounded bg-gray-700 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 text-white placeholder-gray-400">
+
+      <button type="submit"
+              class="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded text-white font-semibold shadow transition relative overflow-hidden">
+        Login
+      </button>
+    </form>
+
+    <p id="loginMsg" class="text-green-400 mt-4 hidden text-center">Login successful! 🎉</p>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const loginMsg = document.getElementById('loginMsg');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();  // Prevent page reload
+
+      // Confetti effect
+      confetti({
+        particleCount: 150,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+
+      // Show success message
+      loginMsg.classList.remove('hidden');
+
+      // Optionally clear form
+      form.reset();
+
+      // Optionally, proceed after delay (e.g., redirect)
+      // setTimeout(() => window.location.href = '/trainee', 1500);
+    });
+  </script>
+
+</body>
+
+</html>

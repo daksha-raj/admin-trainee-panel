@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trainee Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen p-6">
+
+<div class="max-w-5xl mx-auto flex flex-col gap-8">
+
+  <!-- Form -->
+  <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
+    <h2 class="text-2xl font-bold mb-4">Trainee Panel</h2>
+    <form id="traineeForm" class="flex flex-col gap-4">
+      <input type="text" name="trainee_name" placeholder="Your Name" required
+             class="p-3 rounded bg-gray-700 border border-gray-600 focus:ring-2 focus:ring-blue-500">
+      <input type="text" name="linkedin_url" placeholder="LinkedIn Post URL" required
+             class="p-3 rounded bg-gray-700 border border-gray-600 focus:ring-2 focus:ring-blue-500">
+      <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded text-white font-semibold">
+        Submit
+      </button>
+    </form>
+    <p id="successMsg" class="text-green-400 mt-2 hidden">Submission successful 🎉</p>
+  </div>
+
+  <!-- Calendar -->
+  <div id="calendarContainer" class="bg-gray-800 p-4 rounded-lg">
+    <table class="w-full border-collapse">
+      <thead><tr id="calendarHeader"></tr></thead>
+      <tbody><tr id="calendarBody"></tr></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+async function loadCalendar() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const lastDay = new Date(year, month + 1, 0).getDate();
+
+  const headerRow = document.getElementById('calendarHeader');
+  const bodyRow = document.getElementById('calendarBody');
+  headerRow.innerHTML = "";
+  bodyRow.innerHTML = "";
+
+  // ✅ Fetch submitted days
+  const res = await fetch('/trainee/days');
+  const data = await res.json();
+  const submittedDays = data.days || [];
+
+  for (let d = 1; d <= lastDay; d++) {
+    const th = document.createElement('th');
+    th.className = "px-2 py-1 text-center border-b border-gray-600";
+    th.textContent = d;
+    headerRow.appendChild(th);
+
+    const td = document.createElement('td');
+    td.className = "px-2 py-1 text-center";
+
+    // ✅ Tick only if post exists on that day
+    td.textContent = submittedDays.includes(d) ? "✔️" : "";
+    bodyRow.appendChild(td);
+  }
+}
+
+// Handle form submit
+const form = document.getElementById('traineeForm');
+const successMsg = document.getElementById('successMsg')
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(form).entries());
+
+  const res = await fetch('/trainee', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+
+  if (res.ok) {
+    confetti({ particleCount: 120, spread: 70, origin: { y: 0.6 } });
+    successMsg.classList.remove('hidden');
+    form.reset();
+    loadCalendar(); // ✅ Refresh ticks
+  } else {
+    alert("Error saving data");
+  }
+});
+
+// Load calendar on page load
+loadCalendar();
+</script>
+
+</body>
+</html>
